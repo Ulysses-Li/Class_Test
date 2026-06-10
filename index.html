@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACE Spot Drill Selector</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <div class="brand-block">
+                <div class="brand-mark">ACE</div>
+                <div>
+                    <h1 class="brand-title">Spot Drill Selector</h1>
+                    <p class="brand-subtitle">依加工條件快速篩選可用刀片與鑽點規格</p>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button class="btn btn-ghost" type="button" id="resetBtn">重設</button>
+                <button class="btn btn-primary" type="button" id="applyBtn">套用篩選</button>
+            </div>
+        </header>
+
+        <section class="workflow" aria-label="Machining workflow">
+            <article class="workflow-card">
+                <div class="step-index">1</div>
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Drilling</p>
+                </div>
+            </article>
+            <article class="workflow-card">
+                <div class="step-index">2</div>
+                <div>
+                    <p class="step-label">Tool type</p>
+                    <p class="step-value">Indexable cutting edge</p>
+                </div>
+            </article>
+            <article class="workflow-card active">
+                <div class="step-index">3</div>
+                <div>
+                    <p class="step-label">Working process</p>
+                    <p class="step-value">Spot drilling</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="main-grid">
+            <aside class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">加工條件 <span>所有尺寸單位為 mm</span></h2>
+                </div>
+                <div class="panel-body">
+                    <div class="field-stack">
+                        <div class="field">
+                            <label for="diameter"><span><span class="code">Az</span> 最大鑽孔直徑</span></label>
+                            <div class="input-row">
+                                <input id="diameter" type="number" min="0" step="0.1" placeholder="例如 9.5">
+                                <span class="unit">mm</span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="depth"><span><span class="code">Bt</span> 最大鑽孔深度</span></label>
+                            <div class="input-row">
+                                <input id="depth" type="number" min="0" step="0.1" placeholder="例如 4.3">
+                                <span class="unit">mm</span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="angle"><span><span class="code">E1</span> 刀尖角</span></label>
+                            <div class="input-row">
+                                <select id="angle">
+                                    <option value="">不限角度</option>
+                                    <option value="60">60</option>
+                                    <option value="90">90</option>
+                                    <option value="120">120</option>
+                                    <option value="142">142</option>
+                                </select>
+                                <span class="unit">deg</span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label><span>角度條件</span></label>
+                            <div class="segmented" role="group" aria-label="Angle match mode">
+                                <button type="button" data-mode="lt">&lt;</button>
+                                <button type="button" data-mode="eq" class="active">=</button>
+                                <button type="button" data-mode="gt">&gt;</button>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label><span>材質 / 塗層</span></label>
+                            <div class="quick-filters">
+                                <button class="chip active" type="button" data-grade="">全部</button>
+                                <button class="chip" type="button" data-grade="NC2057">NC2057</button>
+                                <button class="chip" type="button" data-grade="NC5254">NC5254</button>
+                                <button class="chip" type="button" data-grade="XP9000">XP9000</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="panel diagram-panel">
+                <div class="hero-strip">
+                    <div>
+                        <h2>Assistant Machining Operation</h2>
+                        <p>輸入直徑、深度與刀尖角後，下方會列出符合條件的 ACE Spot Drill 刀片。</p>
+                    </div>
+                    <div class="status-pill" id="statusPill">載入資料中</div>
+                </div>
+
+                <div class="diagram-wrap">
+                    <div class="diagram-card">
+                        <svg viewBox="0 0 540 380" role="img" aria-label="Spot drilling diagram">
+                            <defs>
+                                <pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+                                    <line x1="0" y1="0" x2="0" y2="8" stroke="#667085" stroke-width="2" />
+                                </pattern>
+                                <linearGradient id="tool" x1="0" x2="1">
+                                    <stop offset="0" stop-color="#d9b64a" />
+                                    <stop offset="1" stop-color="#9f741b" />
+                                </linearGradient>
+                                <linearGradient id="steel" x1="0" x2="1">
+                                    <stop offset="0" stop-color="#d8dee6" />
+                                    <stop offset="1" stop-color="#7f8a99" />
+                                </linearGradient>
+                            </defs>
+
+                            <rect x="82" y="220" width="380" height="116" fill="#8d99a8" stroke="#26323f" stroke-width="2" />
+                            <rect x="82" y="128" width="132" height="92" fill="url(#hatch)" stroke="#26323f" stroke-width="2" />
+                            <path d="M82 336 C118 356 142 318 176 338 C210 358 238 320 272 338 C307 356 334 320 368 338 C400 355 430 321 462 338" fill="none" stroke="#26323f" stroke-width="2" />
+
+                            <rect x="245" y="34" width="62" height="56" rx="4" fill="url(#steel)" stroke="#26323f" stroke-width="2" />
+                            <line x1="276" y1="22" x2="276" y2="224" stroke="#26323f" stroke-dasharray="7 6" stroke-width="2" />
+
+                            <path d="M245 90 L307 90 L307 143 C307 174 292 190 282 220 L270 220 C260 190 245 174 245 143 Z" fill="url(#tool)" stroke="#26323f" stroke-width="2" />
+                            <path d="M247 137 C291 152 290 183 270 220" fill="none" stroke="#26323f" stroke-width="2" />
+                            <path d="M305 137 C260 152 262 183 282 220" fill="none" stroke="#26323f" stroke-width="2" />
+                            <path d="M245 220 L307 220 L288 244 L264 244 Z" fill="#edf1f5" stroke="#26323f" stroke-width="2" />
+
+                            <line x1="307" y1="202" x2="415" y2="202" stroke="#26323f" stroke-width="2" />
+                            <rect x="345" y="188" width="50" height="27" rx="4" fill="#fff" stroke="#26323f" />
+                            <text x="370" y="207" text-anchor="middle" font-size="15" font-weight="700" fill="#17202a">Az</text>
+
+                            <rect x="415" y="152" width="20" height="78" fill="#fff" stroke="#26323f" stroke-width="2" />
+                            <line x1="435" y1="152" x2="453" y2="152" stroke="#26323f" stroke-width="2" />
+                            <line x1="435" y1="230" x2="453" y2="230" stroke="#26323f" stroke-width="2" />
+                            <line x1="448" y1="152" x2="448" y2="230" stroke="#26323f" stroke-width="2" />
+                            <text x="444" y="197" transform="rotate(-90 444 197)" font-size="15" font-weight="700" fill="#17202a">Bt</text>
+
+                            <rect x="246" y="242" width="74" height="24" rx="4" fill="#fff" stroke="#26323f" />
+                            <text x="283" y="260" text-anchor="middle" font-size="15" font-weight="700" fill="#17202a">E1</text>
+                        </svg>
+                    </div>
+
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <p class="metric-label">符合刀片</p>
+                            <p class="metric-value" id="matchCount">0 <small>pcs</small></p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">可用角度</p>
+                            <p class="metric-value" id="angleCount">0 <small>types</small></p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">最大直徑</p>
+                            <p class="metric-value" id="maxDiameter">- <small>mm</small></p>
+                        </div>
+                        <div class="metric">
+                            <p class="metric-label">最大深度</p>
+                            <p class="metric-value" id="maxDepth">- <small>mm</small></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <section class="panel results">
+            <div class="panel-header">
+                <h2 class="panel-title">推薦結果 <span id="resultNote">依目前條件排序</span></h2>
+            </div>
+            <div class="table-shell" id="tableShell"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
