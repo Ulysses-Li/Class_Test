@@ -15,7 +15,7 @@
                 <div class="brand-mark">ACE</div>
                 <div>
                     <h1 class="brand-title">Spot Drill Selector</h1>
-                    <p class="brand-subtitle">依加工條件快速篩選可用刀片與鑽點規格</p>
+                    <p class="brand-subtitle">讀取 Spot_drilling_data.json，依系列、直徑與刀尖角快速篩選刀片</p>
                 </div>
             </div>
             <div class="top-actions">
@@ -51,7 +51,7 @@
         <section class="main-grid">
             <aside class="panel">
                 <div class="panel-header">
-                    <h2 class="panel-title">加工條件 <span>所有尺寸單位為 mm</span></h2>
+                    <h2 class="panel-title">加工條件 <span>Az 單位為 mm，E1 單位為 deg</span></h2>
                 </div>
                 <div class="panel-body">
                     <div class="field-stack">
@@ -66,8 +66,18 @@
                         <div class="field">
                             <label for="depth"><span><span class="code">Bt</span> 最大鑽孔深度</span></label>
                             <div class="input-row">
-                                <input id="depth" type="number" min="0" step="0.1" placeholder="例如 4.3">
+                                <input id="depth" type="number" min="0" step="0.1" placeholder="JSON 目前未提供">
                                 <span class="unit">mm</span>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="productType"><span>產品系列 <span class="code">name</span></span></label>
+                            <div class="input-row">
+                                <select id="productType">
+                                    <option value="">載入系列中</option>
+                                </select>
+                                <span class="unit">type</span>
                             </div>
                         </div>
 
@@ -75,11 +85,7 @@
                             <label for="angle"><span><span class="code">E1</span> 刀尖角</span></label>
                             <div class="input-row">
                                 <select id="angle">
-                                    <option value="">不限角度</option>
-                                    <option value="60">60</option>
-                                    <option value="90">90</option>
-                                    <option value="120">120</option>
-                                    <option value="142">142</option>
+                                    <option value="">載入角度中</option>
                                 </select>
                                 <span class="unit">deg</span>
                             </div>
@@ -103,7 +109,7 @@
                 <div class="hero-strip">
                     <div>
                         <h2>Assistant Machining Operation</h2>
-                        <p>輸入直徑、深度與刀尖角後，下方會列出符合條件的 ACE Spot Drill 刀片。</p>
+                        <p>輸入系列、直徑與刀尖角後，下方會列出符合 Spot_drilling_data.json 的刀片；Bt 深度待資料補齊後可擴充。</p>
                     </div>
                     <div class="status-pill" id="statusPill">載入資料中</div>
                 </div>
