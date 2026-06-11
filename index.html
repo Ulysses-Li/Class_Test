@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ACE Spot Drill Selector</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=scroll-table">
 </head>
 
 <body>
@@ -24,31 +24,93 @@
             </div>
         </header>
 
-        <section class="workflow" aria-label="Machining workflow">
-            <article class="workflow-card">
-                <div class="step-index">1</div>
+        <section class="workflow" aria-label="Technology categories">
+            <article class="workflow-card active" role="button" tabindex="0" data-technology="Drilling">
+                <img class="workflow-icon" src="images/drilling.png" alt="">
                 <div>
                     <p class="step-label">Technology</p>
                     <p class="step-value">Drilling</p>
                 </div>
             </article>
-            <article class="workflow-card">
-                <div class="step-index">2</div>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Milling">
+                <img class="workflow-icon" src="images/milling.png" alt="">
                 <div>
-                    <p class="step-label">Tool type</p>
-                    <p class="step-value">Indexable cutting edge</p>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Milling</p>
                 </div>
             </article>
-            <article class="workflow-card active">
-                <div class="step-index">3</div>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Chamfering">
+                <img class="workflow-icon" src="images/chamfering.png" alt="">
                 <div>
-                    <p class="step-label">Working process</p>
-                    <p class="step-value">Spot drilling</p>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Chamfering</p>
+                </div>
+            </article>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Corner">
+                <img class="workflow-icon" src="images/chamfering.png" alt="">
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Corner</p>
+                </div>
+            </article>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Fine Boring">
+                <img class="workflow-icon" src="images/boring.png" alt="">
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Fine Boring</p>
+                </div>
+            </article>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Centering">
+                <img class="workflow-icon" src="images/centering.png" alt="">
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Centering</p>
+                </div>
+            </article>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Engraving">
+                <img class="workflow-icon" src="images/engraving.png" alt="">
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Engraving</p>
+                </div>
+            </article>
+            <article class="workflow-card" role="button" tabindex="0" data-technology="Helix Drill">
+                <img class="workflow-icon" src="images/helix.png" alt="">
+                <div>
+                    <p class="step-label">Technology</p>
+                    <p class="step-value">Helix Drill</p>
                 </div>
             </article>
         </section>
 
-        <section class="main-grid">
+        <section class="process-layer" id="processLayer" aria-label="Drilling process options">
+            <div class="section-kicker">Drilling process</div>
+            <div class="process-grid">
+                <article class="process-card" role="button" tabindex="0" data-process="Drilling">
+                    <img class="workflow-icon" src="images/drilling.png" alt="">
+                    <div>
+                        <p class="step-label">Working process</p>
+                        <p class="step-value">Drilling</p>
+                    </div>
+                </article>
+                <article class="process-card active" role="button" tabindex="0" data-process="Spot drilling">
+                    <img class="workflow-icon" src="images/spotting.png" alt="">
+                    <div>
+                        <p class="step-label">Working process</p>
+                        <p class="step-value">Spot drilling</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel process-placeholder hidden" id="processPlaceholder">
+            <div class="panel-header">
+                <h2 class="panel-title" id="placeholderTitle">Drilling</h2>
+            </div>
+            <div class="empty" id="placeholderText">此加工項目尚未建立篩選資料。</div>
+        </section>
+
+        <section class="main-grid" data-process-content>
             <aside class="panel">
                 <div class="panel-header">
                     <h2 class="panel-title">加工條件 <span>Az 單位為 mm，E1 單位為 deg</span></h2>
@@ -64,14 +126,6 @@
                         </div>
 
                         <div class="field">
-                            <label for="depth"><span><span class="code">Bt</span> 最大鑽孔深度</span></label>
-                            <div class="input-row">
-                                <input id="depth" type="number" min="0" step="0.1" placeholder="JSON 目前未提供">
-                                <span class="unit">mm</span>
-                            </div>
-                        </div>
-
-                        <div class="field">
                             <label for="productType"><span>產品系列 <span class="code">name</span></span></label>
                             <div class="input-row">
                                 <select id="productType">
@@ -82,7 +136,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="angle"><span><span class="code">E1</span> 刀尖角</span></label>
+                            <label for="angle"><span><span class="code">E1</span> 角度 angle</span></label>
                             <div class="input-row">
                                 <select id="angle">
                                     <option value="">載入角度中</option>
@@ -90,17 +144,6 @@
                                 <span class="unit">deg</span>
                             </div>
                         </div>
-
-                        <div class="field">
-                            <label><span>角度條件</span></label>
-                            <div class="segmented" role="group" aria-label="Angle match mode">
-                                <button type="button" data-mode="lt">&lt;</button>
-                                <button type="button" data-mode="eq" class="active">=</button>
-                                <button type="button" data-mode="gt">&gt;</button>
-                            </div>
-                        </div>
-
-                        
                     </div>
                 </div>
             </aside>
@@ -110,7 +153,6 @@
                     <div>
                         <h2>Assistant Machining Operation</h2>
                         <p>輸入系列、直徑與刀尖角後，下方會列出符合 Spot_drilling_data.json 的刀片；Bt 深度待資料補齊後可擴充。</p>
-
                     </div>
                     <div class="status-pill" id="statusPill">載入資料中</div>
                 </div>
@@ -172,16 +214,12 @@
                             <p class="metric-label">最大直徑</p>
                             <p class="metric-value" id="maxDiameter">- <small>mm</small></p>
                         </div>
-                        <div class="metric">
-                            <p class="metric-label">最大深度</p>
-                            <p class="metric-value" id="maxDepth">- <small>mm</small></p>
-                        </div>
                     </div>
                 </div>
             </section>
         </section>
 
-        <section class="panel results">
+        <section class="panel results" data-process-content>
             <div class="panel-header">
                 <h2 class="panel-title">推薦結果 <span id="resultNote">依目前條件排序</span></h2>
             </div>
@@ -189,7 +227,7 @@
         </section>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=scroll-table"></script>
 </body>
 
 </html>

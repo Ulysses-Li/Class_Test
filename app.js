@@ -8,21 +8,21 @@
     dmax             #diameter 與表格「最大直徑」    最大可加工直徑 Az，單位 mm。
 
     注意：
-    目前 Spot_drilling_data.json 沒有 tmax / Bt 深度資料，所以深度欄位只保留在畫面上
-    方便之後擴充；目前篩選不會用 depth 卡掉結果。
+    目前 Spot_drilling_data.json 沒有 tmax / Bt 深度資料，所以畫面只使用已有的
+    name、angle、insert、dmax 四個欄位。
 */
 
 // state 存放目前頁面狀態；所有篩選與畫面更新都集中從這裡讀取。
 const state = {
     products: [],    // 從 Spot_drilling_data.json 載入的完整資料陣列。
-    angleMode: "eq", // 刀尖角比較模式：lt = 小於、eq = 等於、gt = 大於。
-    productType: ""  // 目前選擇的產品系列；空字串代表全部系列。
+    productType: "", // 目前選擇的產品系列；空字串代表全部系列。
+    technology: "Drilling",
+    process: "Spot drilling"
 };
 
 // els 集中保存會被 JavaScript 操作的 HTML 元素，避免後面重複 querySelector。
 const els = {
     diameter: document.querySelector("#diameter"),       // 對應 JSON dmax。
-    depth: document.querySelector("#depth"),             // 目前 JSON 無 tmax，先保留欄位。
     angle: document.querySelector("#angle"),             // 對應 JSON angle。
     productType: document.querySelector("#productType"), // 對應 JSON name。
     tableShell: document.querySelector("#tableShell"),   // 放推薦結果表格的容器。
@@ -30,8 +30,14 @@ const els = {
     matchCount: document.querySelector("#matchCount"),   // 統計：符合資料筆數。
     angleCount: document.querySelector("#angleCount"),   // 統計：符合結果中的角度種類數。
     maxDiameter: document.querySelector("#maxDiameter"), // 統計：符合結果中的最大 dmax。
-    maxDepth: document.querySelector("#maxDepth"),       // 統計：目前固定顯示未提供。
-    resultNote: document.querySelector("#resultNote")    // 結果區右側的筆數說明。
+    resultNote: document.querySelector("#resultNote"),   // 結果區右側的筆數說明。
+    technologyCards: document.querySelectorAll("[data-technology]"),
+    processLayer: document.querySelector("#processLayer"),
+    processCards: document.querySelectorAll("[data-process]"),
+    processContent: document.querySelectorAll("[data-process-content]"),
+    processPlaceholder: document.querySelector("#processPlaceholder"),
+    placeholderTitle: document.querySelector("#placeholderTitle"),
+    placeholderText: document.querySelector("#placeholderText")
 };
 
 // 將 input/select 的字串轉成有效數字；空值、0、負數都視為沒有輸入條件。
@@ -55,19 +61,29 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
-// 判斷某筆資料的 angle 是否符合目前選擇的角度條件。
-function angleMatches(productAngle, selectedAngle) {
-    // 沒選角度時，不限制 JSON angle。
-    if (!selectedAngle) return true;
+function setActiveCard(cards, key, value) {
+    cards.forEach(card => {
+        card.classList.toggle("active", card.dataset[key] === value);
+    });
+}
 
-    // data-mode="lt" 對應畫面上的「<」按鈕。
-    if (state.angleMode === "lt") return productAngle < selectedAngle;
+function syncNavigation() {
+    setActiveCard(els.technologyCards, "technology", state.technology);
+    setActiveCard(els.processCards, "process", state.process);
 
-    // data-mode="gt" 對應畫面上的「>」按鈕。
-    if (state.angleMode === "gt") return productAngle > selectedAngle;
+    const isDrillingTechnology = state.technology === "Drilling";
+    const isSpotDrilling = isDrillingTechnology && state.process === "Spot drilling";
 
-    // 預設 eq，對應畫面上的「=」按鈕。
-    return productAngle === selectedAngle;
+    els.processLayer.classList.toggle("hidden", !isDrillingTechnology);
+    els.processContent.forEach(section => section.classList.toggle("hidden", !isSpotDrilling));
+    els.processPlaceholder.classList.toggle("hidden", isSpotDrilling);
+
+    if (!isSpotDrilling) {
+        els.placeholderTitle.textContent = isDrillingTechnology ? state.process : state.technology;
+        els.placeholderText.textContent = isDrillingTechnology
+            ? "Drilling 篩選資料尚未建立；目前已完成的是 Spot drilling。"
+            : `${state.technology} 的第二層加工選項尚未規劃。`;
+    }
 }
 
 // 依照目前畫面輸入條件，從 state.products 篩出符合的刀片資料。
@@ -82,8 +98,8 @@ function getFilteredProducts() {
         .filter(item => !productType || item.name === productType)
         // Az 最大鑽孔直徑：JSON dmax 必須大於等於使用者輸入值。
         .filter(item => diameter === null || item.dmax >= diameter)
-        // E1 刀尖角：依照 <、=、> 模式比較 JSON angle。
-        .filter(item => angleMatches(item.angle, angle))
+        // E1 刀尖角：選定角度後採精準符合。
+        .filter(item => angle === null || item.angle === angle)
         // 排序原則：先顯示較剛好的小直徑，再比角度，最後比系列與型號。
         .sort((a, b) =>
             a.dmax - b.dmax ||
@@ -123,9 +139,8 @@ function render() {
     els.matchCount.innerHTML = `${products.length} <small>pcs</small>`;
     els.angleCount.innerHTML = `${angles.size} <small>types</small>`;
     els.maxDiameter.innerHTML = `${maxDiameter ? formatNumber(maxDiameter) : "-"} <small>mm</small>`;
-    els.maxDepth.innerHTML = `未提供 <small>JSON</small>`;
     els.statusPill.textContent = products.length ? "已找到可用刀片" : "無符合結果";
-    els.resultNote.textContent = `顯示 ${Math.min(products.length, 12)} / ${products.length} 筆`;
+    els.resultNote.textContent = `共 ${products.length} 筆`;
 
     // 沒有符合資料時，不產生表格，改顯示提示文字。
     if (!products.length) {
@@ -133,14 +148,12 @@ function render() {
         return;
     }
 
-    // 只顯示前 12 筆，避免表格太長；若要全顯示，可移除 slice(0, 12)。
-    const rows = products.slice(0, 12).map(item => `
+    const rows = products.map(item => `
         <tr>
             <td>${escapeHtml(item.name)}</td>
             <td><strong>${escapeHtml(item.insert)}</strong></td>
             <td>${item.angle} deg</td>
-            <td>${formatNumber(item.dmax)}</td>
-            <td>未提供</td>
+            <td>${formatNumber(item.dmax)} mm</td>
         </tr>
     `).join("");
 
@@ -153,7 +166,6 @@ function render() {
                     <th>刀片型號 insert</th>
                     <th>角度 angle</th>
                     <th>最大直徑 dmax</th>
-                    <th>深度 tmax</th>
                 </tr>
             </thead>
             <tbody>${rows}</tbody>
@@ -192,6 +204,7 @@ async function loadProducts() {
         });
 
         buildFilterOptions();
+        syncNavigation();
         render();
     } catch (error) {
         // 讀不到 JSON 時直接顯示錯誤，不使用任何 HTML 內建備用資料。
@@ -200,28 +213,42 @@ async function loadProducts() {
         els.matchCount.innerHTML = `0 <small>pcs</small>`;
         els.angleCount.innerHTML = `0 <small>types</small>`;
         els.maxDiameter.innerHTML = `- <small>mm</small>`;
-        els.maxDepth.innerHTML = `未提供 <small>JSON</small>`;
         els.resultNote.textContent = "無資料";
-        els.tableShell.innerHTML = `<div class="empty">${escapeHtml(error.message)}。請確認 Spot_drilling_data.json 與 index.html 在同一個資料夾，並用本機伺服器開啟頁面。</div>`;
+    els.tableShell.innerHTML = `<div class="empty">${escapeHtml(error.message)}。請確認 Spot_drilling_data.json 與 index.html 在同一個資料夾，並用本機伺服器開啟頁面。</div>`;
     }
 }
 
-// 監聽角度比較按鈕：「<」「=」「>」。
-document.querySelectorAll(".segmented button").forEach(button => {
-    button.addEventListener("click", () => {
-        // 先清除所有按鈕的 active，再把目前點擊的按鈕設為 active。
-        document.querySelectorAll(".segmented button").forEach(item => item.classList.remove("active"));
-        button.classList.add("active");
+function handleCardKeydown(event, callback) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        callback();
+    }
+}
 
-        // data-mode 來自 HTML，例如 data-mode="eq"。
-        state.angleMode = button.dataset.mode;
-        render();
-    });
+els.technologyCards.forEach(card => {
+    const selectTechnology = () => {
+        state.technology = card.dataset.technology;
+        state.process = state.technology === "Drilling" ? "Spot drilling" : "";
+        syncNavigation();
+    };
+
+    card.addEventListener("click", selectTechnology);
+    card.addEventListener("keydown", event => handleCardKeydown(event, selectTechnology));
 });
 
-// 監聽 Az、Bt、E1、產品系列的輸入或選擇變化；一改變就重新篩選。
+els.processCards.forEach(card => {
+    const selectProcess = () => {
+        state.process = card.dataset.process;
+        syncNavigation();
+    };
+
+    card.addEventListener("click", selectProcess);
+    card.addEventListener("keydown", event => handleCardKeydown(event, selectProcess));
+});
+
+// 監聽 Az、E1、產品系列的輸入或選擇變化；一改變就重新篩選。
 ["input", "change"].forEach(eventName => {
-    [els.diameter, els.depth, els.angle, els.productType].forEach(input => {
+    [els.diameter, els.angle, els.productType].forEach(input => {
         input.addEventListener(eventName, () => {
             state.productType = els.productType.value;
             render();
@@ -238,17 +265,13 @@ document.querySelector("#applyBtn").addEventListener("click", () => {
 // 「重設」按鈕：清空所有條件，恢復預設狀態。
 document.querySelector("#resetBtn").addEventListener("click", () => {
     els.diameter.value = "";
-    els.depth.value = "";
     els.angle.value = "";
     els.productType.value = "";
-    state.angleMode = "eq";
     state.productType = "";
+    state.technology = "Drilling";
+    state.process = "Spot drilling";
 
-    // 重設角度按鈕，讓「=」恢復 active。
-    document.querySelectorAll(".segmented button").forEach(item => {
-        item.classList.toggle("active", item.dataset.mode === "eq");
-    });
-
+    syncNavigation();
     render();
 });
 

@@ -117,7 +117,7 @@
 
         .workflow {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
@@ -131,6 +131,21 @@
             grid-template-columns: auto 1fr;
             gap: 11px;
             align-items: center;
+            min-height: 78px;
+            cursor: pointer;
+            transition: border-color .18s, background .18s, transform .18s;
+        }
+
+        .workflow-card:hover,
+        .process-card:hover {
+            border-color: rgba(15, 111, 104, .45);
+            transform: translateY(-1px);
+        }
+
+        .workflow-card:focus-visible,
+        .process-card:focus-visible {
+            outline: 3px solid rgba(15, 111, 104, .25);
+            outline-offset: 2px;
         }
 
         .workflow-card.active {
@@ -138,20 +153,19 @@
             background: var(--brand-soft);
         }
 
-        .step-index {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: #17202a;
-            color: #fff;
-            display: grid;
-            place-items: center;
-            font-size: .82rem;
-            font-weight: 700;
+        .workflow-icon {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f7f9fb;
+            border: 1px solid var(--line);
+            padding: 5px;
         }
 
-        .workflow-card.active .step-index {
-            background: var(--brand);
+        .workflow-card.active .workflow-icon {
+            border-color: rgba(15, 111, 104, .45);
+            background: #fff;
         }
 
         .step-label {
@@ -164,6 +178,51 @@
         .step-value {
             margin: 0;
             font-weight: 700;
+        }
+
+        .process-layer {
+            margin-bottom: 16px;
+        }
+
+        .section-kicker {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .process-card {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .9);
+            border-radius: 8px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 11px;
+            align-items: center;
+            min-height: 72px;
+            cursor: pointer;
+            transition: border-color .18s, background .18s, transform .18s;
+        }
+
+        .process-card.active {
+            border-color: rgba(15, 111, 104, .65);
+            background: var(--brand-soft);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .process-placeholder {
+            margin-bottom: 16px;
         }
 
         .main-grid {
@@ -256,55 +315,6 @@
             color: var(--muted);
             background: #f7f9fb;
             border-left: 1px solid var(--line);
-        }
-
-        .segmented {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            border: 1px solid var(--line-strong);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .segmented button {
-            border: 0;
-            border-right: 1px solid var(--line);
-            background: #fff;
-            min-height: 42px;
-            cursor: pointer;
-            color: var(--muted);
-            font-weight: 700;
-        }
-
-        .segmented button:last-child {
-            border-right: 0;
-        }
-
-        .segmented button.active {
-            background: var(--brand);
-            color: #fff;
-        }
-
-        .quick-filters {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-
-        .chip {
-            border: 1px solid var(--line-strong);
-            border-radius: 999px;
-            background: #fff;
-            color: #344054;
-            min-height: 38px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .chip.active {
-            border-color: var(--brand);
-            background: var(--brand-soft);
-            color: var(--brand-dark);
         }
 
         .diagram-panel {
@@ -400,6 +410,8 @@
 
         .table-shell {
             overflow-x: auto;
+            overflow-y: auto;
+            max-height: 430px;
         }
 
         table {
@@ -422,6 +434,9 @@
             font-size: .78rem;
             text-transform: uppercase;
             letter-spacing: .02em;
+            position: sticky;
+            top: 0;
+            z-index: 1;
         }
 
         td {
@@ -456,6 +471,10 @@
             }
 
             .workflow {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .process-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -476,7 +495,6 @@
             }
 
             .top-actions,
-            .quick-filters,
             .metric-grid {
                 grid-template-columns: 1fr;
                 display: grid;
@@ -484,5 +502,13 @@
 
             .btn {
                 width: 100%;
+            }
+
+            .workflow {
+                grid-template-columns: 1fr;
+            }
+
+            .table-shell {
+                max-height: 360px;
             }
         }
